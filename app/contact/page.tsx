@@ -32,17 +32,17 @@ export default function ContactPage() {
 
             <div className="border-b border-[#292929] pb-5">
               <h3 className="mb-2 font-bold text-[#d4ad50]">Our Location</h3>
-              <p className="text-sm text-[#a5a5a5]">Skopje, North Macedonia</p>
+              <p className="text-sm text-[#a5a5a5]">Gostivar, North Macedonia</p>
             </div>
 
             <div className="border-b border-[#292929] pb-5">
               <h3 className="mb-2 font-bold text-[#d4ad50]">Phone Number</h3>
-              <p className="text-sm text-[#a5a5a5]">+389 70 123 456</p>
+              <p className="text-sm text-[#a5a5a5]">+389 75 544 746</p>
             </div>
 
             <div className="border-b border-[#292929] pb-5">
               <h3 className="mb-2 font-bold text-[#d4ad50]">Email Address</h3>
-              <p className="text-sm text-[#a5a5a5]">info@dreamautomk.com</p>
+              <p className="text-sm text-[#a5a5a5]">dreamautomk1@gmail.com</p>
             </div>
 
             <div>
