@@ -1,5 +1,60 @@
 
+"use client";
+
+import { useState } from "react";
+
 export default function ContactPage() {
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("");
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    setLoading(true);
+    setStatus("");
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const name = formData.get("name") as string;
+    const email = formData.get("email") as string;
+    const subject = formData.get("subject") as string;
+    const message = formData.get("message") as string;
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          message: subject
+            ? `Subject: ${subject}\n\n${message}`
+            : message,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to send message.");
+      }
+
+      setStatus("Message sent successfully! Thank you for contacting us.");
+      form.reset();
+    } catch (error) {
+      setStatus(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="bg-[#090909] text-white">
 
@@ -30,23 +85,47 @@ export default function ContactPage() {
 
           <div className="space-y-6">
 
+            {/* Location */}
             <div className="border-b border-[#292929] pb-5">
-              <h3 className="mb-2 font-bold text-[#d4ad50]">Our Location</h3>
-              <p className="text-sm text-[#a5a5a5]">Gostivar, North Macedonia</p>
+              <h3 className="mb-2 font-bold text-[#d4ad50]">
+                Our Location
+              </h3>
+
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=41.80175422999348%2C20.90881842848559"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-[#a5a5a5] transition-colors hover:text-[#d4ad50]"
+              >
+                Gostivar, North Macedonia ↗
+              </a>
             </div>
 
+            {/* Phone */}
             <div className="border-b border-[#292929] pb-5">
-              <h3 className="mb-2 font-bold text-[#d4ad50]">Phone Number</h3>
-              <p className="text-sm text-[#a5a5a5]">+389 75 544 746</p>
+              <h3 className="mb-2 font-bold text-[#d4ad50]">
+                Phone Number
+              </h3>
+              <p className="text-sm text-[#a5a5a5]">
+                +389 75 544 746
+              </p>
             </div>
 
+            {/* Email */}
             <div className="border-b border-[#292929] pb-5">
-              <h3 className="mb-2 font-bold text-[#d4ad50]">Email Address</h3>
-              <p className="text-sm text-[#a5a5a5]">dreamautomk1@gmail.com</p>
+              <h3 className="mb-2 font-bold text-[#d4ad50]">
+                Email Address
+              </h3>
+              <p className="text-sm text-[#a5a5a5]">
+                dreamautomk1@gmail.com
+              </p>
             </div>
 
+            {/* Working Hours */}
             <div>
-              <h3 className="mb-2 font-bold text-[#d4ad50]">Working Hours</h3>
+              <h3 className="mb-2 font-bold text-[#d4ad50]">
+                Working Hours
+              </h3>
               <p className="text-sm text-[#a5a5a5]">
                 Monday - Saturday: 09:00 - 18:00
               </p>
@@ -61,9 +140,11 @@ export default function ContactPage() {
             Send Us a Message
           </h2>
 
-          <form className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
             <label className="text-sm font-semibold">Your Name</label>
             <input
+              name="name"
               type="text"
               placeholder="Enter your name"
               required
@@ -72,6 +153,7 @@ export default function ContactPage() {
 
             <label className="text-sm font-semibold">Your Email</label>
             <input
+              name="email"
               type="email"
               placeholder="Enter your email"
               required
@@ -80,6 +162,7 @@ export default function ContactPage() {
 
             <label className="text-sm font-semibold">Subject</label>
             <input
+              name="subject"
               type="text"
               placeholder="Enter subject"
               className="w-full border border-[#333333] bg-[#171717] px-4 py-3 text-sm text-white outline-none placeholder:text-[#777777] focus:border-[#d4ad50]"
@@ -87,6 +170,7 @@ export default function ContactPage() {
 
             <label className="text-sm font-semibold">Your Message</label>
             <textarea
+              name="message"
               rows={5}
               placeholder="Write your message..."
               required
@@ -95,10 +179,18 @@ export default function ContactPage() {
 
             <button
               type="submit"
-              className="mt-2 bg-[#d4ad50] px-6 py-4 text-sm font-bold text-black transition-colors hover:bg-white"
+              disabled={loading}
+              className="mt-2 bg-[#d4ad50] px-6 py-4 text-sm font-bold text-black transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Send Message
+              {loading ? "Sending..." : "Send Message"}
             </button>
+
+            {status && (
+              <p className="text-sm text-[#d4ad50]" role="status">
+                {status}
+              </p>
+            )}
+
           </form>
         </div>
 
